@@ -9,8 +9,6 @@ const txt=c=>lum(c)>150?'#111':'#fff';
 const dist=(a,b)=>{const x=hex(a),y=hex(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])};
 const bd=(t,s=2.4)=>`<span class="bd" data-c="${t.code}" style="--a:${t.c1};--b:${t.c2};font-size:${s}em"></span>`;
 const show=(h,c)=>{ui.className=c;ui.innerHTML=h;ui.style.display='flex'};
-const poi=l=>{const L=Math.exp(-l);let k=0,p=1;do{k++;p*=R()}while(p>L);return k-1};
-const sim=(a,b)=>[poi(Math.min(3.5,Math.max(.2,1.35*Math.pow(a.r/b.r,1.6)*1.1))),poi(Math.min(3.5,Math.max(.2,1.35*Math.pow(b.r/a.r,1.6)*.9)))];
 const rec=(a,b,x,y)=>[[a,x,y],[b,y,x]].forEach(([t,f,c])=>{t.g++;t.gf+=f;t.ga+=c;f>c?(t.w++,t.p+=3):f==c?(t.d++,t.p++):t.l++});
 const srt=()=>[...S.T].sort((a,b)=>b.p-a.p||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.name.localeCompare(b.name));
 const cols=(h,a)=>{let c=a.c1;if(dist(h.c1,c)<120)c=a.c2;if(dist(h.c1,c)<120)c='#111111';return[h.c1,c]};
@@ -21,7 +19,7 @@ function pick(k){const C=COMPS[k];S={k,C,T:C.teams.map((a,i)=>({id:i,name:a[0],c
  show(`<h2>Vyber svoj tím</h2><div class="grid">${S.T.map(t=>`<button onclick="start(${t.id})">${bd(t,1.6)}${t.name}</button>`).join('')}</div>`,'dark')}
 function start(i){S.me=S.T[i];const ids=S.T.map(t=>t.id).sort(()=>R()-.5),n=ids.length,rs=[];
  for(let r=0;r<n-1;r++){const m=[];for(let j=0;j<n/2;j++){const a=ids[j],b=ids[n-1-j];m.push(r%2?[b,a]:[a,b])}rs.push(m);ids.splice(1,0,ids.pop())}
- S.rounds=rs.concat(rs.map(m=>m.map(([a,b])=>[b,a])));S.rd=0;round()}
+ S.rounds=rs.concat(rs.map(m=>m.map(([a,b])=>[b,a])));S.rd=0;S.scores=[];round()}
 function round(){const f=S.rounds[S.rd].find(x=>x.includes(S.me.id)),h=S.T[f[0]],a=S.T[f[1]];
  show(bar(h,a,0,0,`Kolo ${S.rd+1} - Výkop`),'dark');setTimeout(()=>play(h,a),2500)}
 const bar=(h,a,x,y,l,st)=>`<div class="bw"><div class="bar">${bd(h,3.4)}<div class="bl" style="background:${h.c1};color:${txt(h.c1)}">${h.name}${st?`<small>${st[0].m.join(' ')}</small>`:''}</div><div class="sc">${x}-${y}</div><div class="br" style="background:${a.c1};color:${txt(a.c1)}">${a.name}${st?`<small>${st[1].m.join(' ')}</small>`:''}</div>${bd(a,3.4)}</div><div class="lab">${l}</div></div>`;
@@ -87,15 +85,30 @@ function play(h,a){ui.style.display='none';const shots=genShots(h,a),col=cols(h,
   if(el>TOT)return ft(h,a,sc,st);requestAnimationFrame(f)}
  requestAnimationFrame(f)}
 
-function ft(h,a,sc,st){S.my={h:h.id,a:a.id,x:sc[0],y:sc[1]};
+function ft(h,a,sc,st){finishRound(h,a,sc);
  const r=(l,k)=>`<tr><td>${st[0][k]}</td><th>${l}</th><td>${st[1][k]}</td></tr>`;
  show(`${bar(h,a,sc[0],sc[1],'Koniec zápasu',st)}<table class="st">${r('Góly','g')}${r('Strely na bránu','on')}${r('Strely mimo brány','off')}${r('Zachytené strely','sv')}</table><button onclick="results()">Pokračovať</button>`,'dark')}
 
-function results(){const out=S.rounds[S.rd].map(([a,b])=>{let x,y;if(a==S.my.h&&b==S.my.a){x=S.my.x;y=S.my.y}else[x,y]=sim(S.T[a],S.T[b]);rec(S.T[a],S.T[b],x,y);return[a,b,x,y]});
+function finishRound(home,away,score){
+ if(S.scores[S.rd]) return;
+ const matches=S.rounds[S.rd].map(([a,b])=>{
+  if(a===home.id && b===away.id) return [a,b,...score];
+  const goals=[0,0];
+  for(const shot of genShots(S.T[a],S.T[b])){
+   if(shot.k==='goal') goals[shot.s]++;
+  }
+  return [a,b,...goals];
+ });
+ for(const [a,b,x,y] of matches) rec(S.T[a],S.T[b],x,y);
+ S.scores[S.rd]=matches;
+}
+
+function results(){
+ const out=S.scores[S.rd];
  show(`<div class="side">KOLO ${S.rd+1}</div><div class="list">${out.map(([a,b,x,y])=>`<div class="row ${a==S.me.id||b==S.me.id?'me':''}"><span>${S.T[a].name}</span>${bd(S.T[a],1.4)}<b>${x} - ${y}</b>${bd(S.T[b],1.4)}<span>${S.T[b].name}</span></div>`).join('')}</div><button onclick="table()">Tabuľka</button>`,'light')}
 
 function table(){const fin=S.rd==S.rounds.length-1;
- show(`<div class="side">${fin?'KONEČNÁ TABUĽKA':'TABUĽKA'}</div><div class="tbl"><div class="tr h"><span></span><span></span><span></span><span>Z</span><span>V</span><span>R</span><span>P</span><span>GR</span><span>B</span></div>${srt().map((t,i)=>`<div class="tr ${t==S.me?'me':''}"><span>${i+1}</span>${bd(t,1.3)}<span>${t.name}</span><span>${t.g}</span><span>${t.w}</span><span>${t.d}</span><span>${t.l}</span><span>${t.gf-t.ga}</span><span>${t.p}</span></div>`).join('')}</div><button onclick="${fin?'trophy()':'S.rd++;round()'}">${fin?'Odovzdanie pohára':'Ďalšie kolo'}</button>`,'light')}
+ show(`<div class="side">${fin?'KONEČNÁ TABUĽKA':'TABUĽKA PO '+(S.rd+1)+'. KOLE'}</div><div class="tbl"><div class="tr h"><span></span><span></span><span></span><span>Z</span><span>V</span><span>R</span><span>P</span><span>Skóre</span><span>GR</span><span>B</span></div>${srt().map((t,i)=>`<div class="tr ${t==S.me?'me':''}"><span>${i+1}</span>${bd(t,1.3)}<span>${t.name}</span><span>${t.g}</span><span>${t.w}</span><span>${t.d}</span><span>${t.l}</span><span>${t.gf}:${t.ga}</span><span>${t.gf-t.ga}</span><span>${t.p}</span></div>`).join('')}</div><div class="round-actions"><button onclick="results()">Výsledky kola</button><button onclick="${fin?'trophy()':'S.rd++;round()'}">${fin?'Odovzdanie pohára':'Ďalšie kolo'}</button></div>`,'light')}
 
 function trophy(){const w=srt()[0];
  show(`<div class="tro"><div class="cup"><svg viewBox="0 0 100 120"><path d="M25 10h50v30c0 20-12 32-25 34-13-2-25-14-25-34z" fill="#f5c518" stroke="#b8860b" stroke-width="3"/><path d="M25 18H8c0 20 8 30 20 34M75 18h17c0 20-8 30-20 34" fill="none" stroke="#f5c518" stroke-width="6"/><rect x="45" y="72" width="10" height="22" fill="#f5c518"/><rect x="28" y="92" width="44" height="14" rx="3" fill="#b8860b"/></svg>${bd(w,5)}</div><h2>${w.name}</h2><p>Víťaz ${S.C.name} ${S.C.season}</p><button onclick="menu()">Nová hra</button></div>`,'dark');

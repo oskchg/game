@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512">
+<rect width="64" height="64" rx="14" fill="#168CC5"/>
+<path d="M9 10L55 47M24 10L55 35M39 10L55 23M9 22L40 47M9 34L25 47M55 10L9 47M40 10L9 35M25 10L9 23M55 22L24 47M55 34L39 47" fill="none" stroke="#8BDCF5" stroke-width="2"/>
+<path d="M8 47V11Q8 9 10 9H54Q56 9 56 11V47" stroke="white" fill="none" stroke-width="5" stroke-linecap="round"/>
+<path d="M6 48H58" stroke="#42f197" stroke-width="5" stroke-linecap="round"/>
+<circle cx="32" cy="38" r="21" fill="white" stroke="#062438" stroke-width="3"/>
+<g fill="#062438" transform="rotate(-12 32 38)">
+<path d="M32 29L41 35L37.5 45H26.5L23 35Z"/>
+<path transform="rotate(0 32 38)" d="M24 19L32 24L40 19Q32 15 24 19L24 19Z M31 22V31H33V22Z"/><path transform="rotate(72 32 38)" d="M24 19L32 24L40 19Q32 15 24 19L24 19Z M31 22V31H33V22Z"/><path transform="rotate(144 32 38)" d="M24 19L32 24L40 19Q32 15 24 19L24 19Z M31 22V31H33V22Z"/><path transform="rotate(216 32 38)" d="M24 19L32 24L40 19Q32 15 24 19L24 19Z M31 22V31H33V22Z"/><path transform="rotate(288 32 38)" d="M24 19L32 24L40 19Q32 15 24 19L24 19Z M31 22V31H33V22Z"/>
+</g></svg>
